@@ -8,7 +8,7 @@ const normalizeBaseUrl = (url) => {
 export const API_BASE_URL = normalizeBaseUrl(process.env.REACT_APP_API_URL);
 
 const api = axios.create({
-    baseURL: API_BASE_URL,
+    baseURL: (process.env.REACT_APP_API_URL || 'http://localhost:5000').replace(/\/$/, ''),
 });
 
 api.interceptors.request.use(
