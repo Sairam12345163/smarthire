@@ -1,0 +1,122 @@
+.avatar-crop-dialog {
+  max-width: 440px !important;
+}
+
+.avatar-crop-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 28px 24px !important;
+}
+
+.avatar-crop-stage {
+  position: relative;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--bg-input);
+  cursor: grab;
+  user-select: none;
+  box-shadow: 0 0 0 4px rgba(112, 101, 240, 0.25), 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.avatar-crop-stage:active {
+  cursor: grabbing;
+}
+
+.avatar-crop-ring-border {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  background: linear-gradient(135deg, #7065F0, #A855F7, #38BDF8) border-box;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.avatar-crop-stage img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.avatar-crop-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 280px;
+}
+
+.crop-zoom-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.crop-zoom-slider {
+  flex: 1;
+  accent-color: var(--primary);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  box-shadow: none !important;
+}
+
+.crop-zoom-value {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--primary);
+  min-width: 34px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.avatar-crop-hint {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.avatar-crop-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: var(--error-subtle);
+  border: 1px solid var(--error-border);
+  color: #F87171;
+  font-size: 0.88rem;
+  width: 100%;
+}
+
+/* Hover camera overlay on editable UserAvatar */
+.sh-avatar-editable:hover {
+  transform: scale(1.03);
+  box-shadow: 0 0 18px rgba(112, 101, 240, 0.45);
+}
+
+.sh-avatar-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 16, 32, 0.65);
+  backdrop-filter: blur(2px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 160ms ease;
+  border-radius: 50%;
+}
+
+.sh-avatar-editable:hover .sh-avatar-overlay {
+  opacity: 1;
+}
