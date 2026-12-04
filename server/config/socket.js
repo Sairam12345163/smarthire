@@ -7,10 +7,18 @@ const userSockets = new Map(); // userId string -> set of socketIds
 
 const connectedUsers = {};
 
-const initSocket = (server, clientUrl = process.env.CLIENT_URL || 'http://localhost:3000') => {
+const defaultOrigins = Array.from(
+    new Set([
+        ...(process.env.CLIENT_URL ? [process.env.CLIENT_URL.trim().replace(/\/+$/, '')] : []),
+        'http://localhost:3000',
+        'https://smarthire-pearl.vercel.app'
+    ])
+);
+
+const initSocket = (server, allowedOrigins = defaultOrigins) => {
     io = new Server(server, {
         cors: {
-            origin: clientUrl,
+            origin: allowedOrigins,
             credentials: true,
             methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']
         }

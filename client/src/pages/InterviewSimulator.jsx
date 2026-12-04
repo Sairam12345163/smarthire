@@ -1,13 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { API_BASE_URL } from '../services/api';
+import api from '../services/api';
 import './InterviewSimulator.css';
 
-const API = `${API_BASE_URL}/api`;
-
 const InterviewSimulator = () => {
-    const { user } = useAuth();
     const navigate = useNavigate();
 
     // Flow state
@@ -30,21 +26,12 @@ const InterviewSimulator = () => {
     const [results, setResults] = useState([]); // { question, answer, evaluation }
     const [currentFeedback, setCurrentFeedback] = useState(null);
 
-    // Auth header helper
-    const authHeaders = useCallback(() => ({
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${localStorage.getItem('token')}`
-    }), []);
-
     // ─── STEP 1: Fetch applied jobs ───
     useEffect(() => {
         const fetchAppliedJobs = async () => {
             try {
-                const res = await fetch(`${API}/applications/mine`, { headers: authHeaders() });
-                if (res.ok) {
-                    const data = await res.json();
-                    setAppliedJobs(data);
-                }
+                const res = await api.get('/api/applications/mine');
+                setAppliedJobs(res.data || []);
             } catch (err) {
                 console.error('Error fetching applications:', err);
             } finally {
@@ -52,7 +39,7 @@ const InterviewSimulator = () => {
             }
         };
         fetchAppliedJobs();
-    }, [authHeaders]);
+    }, []);
 
     // ─── Timer logic ───
     const startTimer = useCallback(() => {
@@ -92,12 +79,8 @@ const InterviewSimulator = () => {
     const handleStartInterview = async () => {
         setStep('loading');
         try {
-            const res = await fetch(`${API}/interview/questions`, {
-                method: 'POST',
-                headers: authHeaders(),
-                body: JSON.stringify({ jobId: selectedJobId })
-            });
-            const data = await res.json();
+            const res = await api.post('/api/interview/questions', { jobId: selectedJobId });
+            const data = res.data;
             if (Array.isArray(data) && data.length > 0) {
                 setQuestions(data);
                 setCurrentIndex(0);
@@ -126,15 +109,11 @@ const InterviewSimulator = () => {
         const candidateAnswer = answer.trim() || '(No answer provided)';
 
         try {
-            const res = await fetch(`${API}/interview/evaluate`, {
-                method: 'POST',
-                headers: authHeaders(),
-                body: JSON.stringify({
-                    question: currentQ.question,
-                    answer: candidateAnswer
-                })
+            const res = await api.post('/api/interview/evaluate', {
+                question: currentQ.question,
+                answer: candidateAnswer
             });
-            const evaluation = await res.json();
+            const evaluation = res.data;
 
             const result = {
                 question: currentQ.question,
@@ -199,15 +178,11 @@ const InterviewSimulator = () => {
                 const computedAvg = results.length > 0
                     ? parseFloat((results.reduce((sum, r) => sum + (r.evaluation?.score || 0), 0) / results.length).toFixed(1))
                     : 0;
-                await fetch(`${API}/interview/session`, {
-                    method: 'POST',
-                    headers: authHeaders(),
-                    body: JSON.stringify({
-                        jobId: selectedJobId,
-                        jobTitle: selectedApp?.job_title || 'Mock Interview',
-                        results,
-                        overallScore: computedAvg
-                    })
+                await api.post('/api/interview/session', {
+                    jobId: selectedJobId,
+                    jobTitle: selectedApp?.job_title || 'Mock Interview',
+                    results,
+                    overallScore: computedAvg
                 });
             } catch (err) {
                 console.error('Failed to persist interview session:', err);

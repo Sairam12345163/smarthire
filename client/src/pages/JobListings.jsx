@@ -28,6 +28,7 @@ const JobListings = () => {
                 const response = await api.get('/api/jobs');
                 setJobs(response.data);
             } catch (err) {
+                console.error('Jobs error:', err.message, err.response?.status, err.config?.url);
                 setError('Failed to load job listings.');
             } finally {
                 setLoading(false);

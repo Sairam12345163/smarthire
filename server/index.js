@@ -14,22 +14,35 @@ const server = http.createServer(app);
 // Connect to MongoDB
 connectMongo();
 
-const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:3000';
+const envClientUrl = process.env.CLIENT_URL
+    ? process.env.CLIENT_URL.trim().replace(/\/+$/, '')
+    : null;
 
-// Initialize Socket.io
-const io = initSocket(server, CLIENT_URL);
-app.set('io', io);
-app.set('connectedUsers', connectedUsers);
+const allowedOrigins = Array.from(
+    new Set([
+        ...(envClientUrl ? [envClientUrl] : []),
+        'http://localhost:3000',
+        'https://smarthire-pearl.vercel.app'
+    ])
+);
 
-// Middleware
-app.use(cors({
-    origin: CLIENT_URL,
+const corsOptions = {
+    origin: allowedOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization']
-}));
+};
+
+// Middleware (before all routes, including OPTIONS preflight)
+app.use(cors(corsOptions));
+app.options('/{*splat}', cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Initialize Socket.io
+const io = initSocket(server, allowedOrigins);
+app.set('io', io);
+app.set('connectedUsers', connectedUsers);
 
 // Serve uploads as static files
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
